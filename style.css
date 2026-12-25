@@ -152,7 +152,7 @@ video{width:100%;height:100%;object-fit:contain;display:block}.player button{pos
 .support a,.copy-actions a{text-decoration:underline;text-decoration-color:#758e8399;text-underline-offset:4px}
 .support a:hover{color:var(--gold)}.brief .support{font-size:.92rem}
 a.play-in-place.link:hover svg{transform:scale(1.1)}
-.plan{--offset:-89%}.plan img{transform:translateY(0)}
+.plan{--offset:-117%}
 .ed .lead h1{font-size:clamp(1.95rem,3.88vw,3.39rem)}
 .diptych{min-width:0;text-align:center}.screens{display:flex;justify-content:center;align-items:flex-start;gap:4%;background:linear-gradient(138deg,#f0e4ce,#f0ecdf 60%,#e5ddca);padding:5.4% 6%;border-radius:var(--r)}
 .screens img{width:47%;height:auto;aspect-ratio:886/1920;border-radius:16px;box-shadow:0 10px 24px #634b271f,0 1px 2px #46321a18;transition:transform .3s}.screens .second-panel{margin-top:8%}
