@@ -49,11 +49,10 @@ if(lab){
 }
 function captionsFor(v,key){
  const track=document.createElement('track');track.kind='captions';track.srclang=zh?'zh-Hant':'en';
- track.label=pick('English','繁體中文');track.src='media/'+key+'-'+locale+'.vtt';v.replaceChildren(track);
+ track.label=pick('English','繁體中文');track.src='media/'+key+'-'+locale+'.vtt?v=27real2';v.replaceChildren(track);
 }
 function clipPoster(name,t){
- const cover=name==='check-in'?(t>=19?'review':'habit'):name==='story'?'vision':t>=22?'star':t>=8?'vision':t>=4?'plan':'cover';
- return 'media/'+cover+'-'+locale+'.webp';
+ return 'media/'+name+'-'+locale+'-poster.webp?v=27real2';
 }
 const quick=$('.quickfilm');
 if(quick && quick.showModal){
@@ -65,9 +64,9 @@ if(quick && quick.showModal){
   e.preventDefault();target=a;cue=Number(a.dataset.time);
   const key=a.dataset.clip;
   deep.href=a.href;
-  $('#quicknote').textContent=key==='check-in'?pick('Edited iPhone footage in Traditional Chinese with English titles. Daily Review is from a separate session.','繁中 iPhone 實錄剪輯。每日回顧取自另一時段，星星合計多個身分的行動日。'):pick('Illustrated journey with iPhone footage. The widget and 30-day sequence are demonstrations.','情境示範穿插實機片段。小工具與 30 天縮時為示意。');
+  $('#quicknote').textContent=key==='check-in'?pick('Edited iPhone recordings from separate sessions. The app and Home Screen use Traditional Chinese and English.','不同時段的 iPhone 實錄，保留繁中與英文介面。'):pick('The Home Screen check-ins are iPhone recordings. The 30-day sequence is illustrated.','主畫面打卡取自 iPhone 實錄，30 天的累積為動畫示意。');
   player.poster=clipPoster(key,cue);captionsFor(player,key);
-  player.src='media/'+key+'-'+locale+'.mp4?v=26';
+  player.src='media/'+key+'-'+locale+'.mp4?v=27real2';
   quick.showModal();
   const playing=player.play();if(playing)playing.catch(()=>{player.controls=true});
  }));
@@ -89,6 +88,44 @@ function setCopy(el,value,feedback){
  });
 }
 setCopy($('#copy-blurb'),()=>$('#presscopy').textContent,$('#copy-status'));
+const feature=$('#feature');
+if(feature){
+ const launch=$('.reel-play'),group=all('.film-jump');
+ let startAt=null;
+ const seek=()=>{
+   if(startAt!==null && feature.readyState>=1){feature.currentTime=startAt;startAt=null}
+ };
+ const playFrom=time=>{
+   startAt=time;seek();
+   feature.closest('.feature-player').scrollIntoView({block:'center',behavior:'instant'});
+   feature.controls=true;launch.hidden=true;
+   feature.play().catch(()=>{feature.controls=true});
+ };
+ function syncFeature(){
+  const current=group.filter(a=>Number(a.dataset.at)<=feature.currentTime+0.015).pop();
+  for(const a of group){
+    if(current===a&&!feature.ended&&feature.currentTime>0)a.setAttribute('aria-current','time');
+    else a.removeAttribute('aria-current');
+  }
+ }
+ feature.addEventListener('loadedmetadata',seek);
+ feature.addEventListener('timeupdate',syncFeature);
+ feature.addEventListener('play',()=>{feature.controls=true;launch.hidden=true});
+ feature.addEventListener('ended',()=>{launch.hidden=false;feature.controls=false;syncFeature()});
+ feature.addEventListener('error',()=>{launch.hidden=true;feature.controls=true});
+ for(const a of all('[data-at]'))a.addEventListener('click',e=>{
+  if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey)return;
+  e.preventDefault();playFrom(Number(a.dataset.at));
+  if(!e.detail)feature.focus({preventScroll:true});
+ });
+ launch.addEventListener('click',()=>playFrom(0));
+ if(!feature.error){feature.controls=false;launch.hidden=false}
+ if(location.hash==='#film')$('.lang').hash='film';
+}
+document.addEventListener('play',e=>{
+ if(e.target instanceof HTMLVideoElement)for(const v of all('video'))if(v!==e.target&&!v.paused)v.pause();
+},true);
+
 const video=$('.cinema video');
 
 if(video){
@@ -145,8 +182,10 @@ if(video){
    history.replaceState(null,'',url);for(const a of all('.swap,.lang')){const dest=new URL(a.href);dest.search=url.search;a.href=dest.href}
   }});
  select.forEach(b=>b.addEventListener('click',()=>choose(b.dataset.film)));
- const t=Number(params.get('t')), initial=params.get('film');
- choose(initial,t>0&&t<(initial==='story'?53.8:29.5)?t:0,false);
+ const initial=params.get('film'), originalTime=Number(params.get('t'));
+ const oldCheckIn={'3.1':6.4,'6.87':8.45,'19.3':10.8,'14':24.3};
+ const t=initial==='check-in'?(oldCheckIn[originalTime]??originalTime):originalTime;
+ choose(initial,t>0&&t<(initial==='story'?53.8:29.8)?t:0,false);
  setCopy($('#chapter-link'),()=>{
   const url=new URL(location.href),selected=cues.querySelector('.active');
   url.searchParams.set('film',current);url.searchParams.set('t',selected?.dataset.seek||0);return url.href;
@@ -190,3 +229,4 @@ if(dialog&&dialog.showModal){
  dialog.addEventListener('close',()=>{if(location.hash.startsWith('#frame-')){history.replaceState(null,'','#gallery');$('.lang').hash='#gallery'}});
 }
 })();
+
